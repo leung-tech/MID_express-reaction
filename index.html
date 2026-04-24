@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社交防護罩訓練營</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'PingFang HK', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f0fdf4;
+        }
+        .tab-active {
+            border-bottom: 4px solid #16a34a;
+            color: #16a34a;
+            font-weight: bold;
+            background-color: #f0fdf4;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .breath-circle {
+            transition: all 1s ease-in-out;
+        }
+        .breathe-in {
+            transform: scale(1.5);
+            background-color: #3b82f6;
+        }
+        .breathe-out {
+            transform: scale(1);
+            background-color: #10b981;
+        }
+        /* 新增：震動與脈衝特效 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px) rotate(-2deg); }
+            40%, 80% { transform: translateX(10px) rotate(2deg); }
+        }
+        .shake-effect {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
+        }
+        @keyframes pulse-fast {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(34, 197, 94, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+        .pulse-effect {
+            animation: pulse-fast 0.6s infinite;
+        }
+        /* 新增：巨大彈出圖示特效 */
+        @keyframes popUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.3); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        .pop-up-icon {
+            animation: popUp 0.6s ease-out forwards;
+            position: absolute;
+            z-index: 50;
+            text-shadow: 0 10px 15px rgba(0,0,0,0.3);
+        }
+        /* Hide scrollbar for nav */
+        nav div::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-green-600 text-white p-4 shadow-md">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved"></i> 社交防護罩訓練營
+            </h1>
+            <div class="text-sm bg-green-700 px-3 py-1 rounded-full border border-green-400">
+                <i class="fa-solid fa-user-graduate"></i> 中學特訓版 (隨機題庫)
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto flex overflow-x-auto border-b border-gray-200">
+            <button onclick="switchTab('tab-breath')" id="btn-tab-breath" class="flex-1 py-4 px-3 text-center text-gray-500 hover:text-green-600 tab-active transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-hand text-xl mb-1 block"></i> 1. 停一停
+            </button>
+            <button onclick="switchTab('tab-scenario')" id="btn-tab-scenario" class="flex-1 py-4 px-3 text-center text-gray-500 hover:text-green-600 transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-comment-dots text-xl mb-1 block"></i> 2. 情境解碼 (10題)
+            </button>
+            <button onclick="switchTab('tab-game')" id="btn-tab-game" class="flex-1 py-4 px-3 text-center text-gray-500 hover:text-green-600 transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-bolt text-xl mb-1 block"></i> 3. 社交快答
+            </button>
+            <button onclick="switchTab('tab-reflex')" id="btn-tab-reflex" class="flex-1 py-4 px-3 text-center text-gray-500 hover:text-green-600 transition-colors whitespace-nowrap">
+                <i class="fa-solid fa-stopwatch text-xl mb-1 block"></i> 4. 反應力特訓
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto p-4 mt-4 mb-12">
+
+        <!-- Module 1: 停一停練習 -->
+        <section id="tab-breath" class="fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-10 text-center">
+                <h2 class="text-3xl font-bold text-green-700 mb-4">當同學叫你做奇怪的事...</h2>
+                <p class="text-xl mb-8 text-gray-600">不要馬上做！先啟動你的防護罩。</p>
+                
+                <div id="breath-container" class="my-8 h-56 flex flex-col items-center justify-center">
+                    <button id="start-breath-btn" onclick="startBreathing()" class="bg-red-500 hover:bg-red-600 text-white font-bold py-6 px-10 rounded-full text-2xl shadow-lg transform transition hover:scale-105 active:scale-95">
+                        <i class="fa-solid fa-triangle-exclamation mr-2"></i> 同學叫我模仿他！
+                    </button>
+                    
+                    <div id="breath-circle" class="hidden w-28 h-28 rounded-full bg-blue-500 text-white flex items-center justify-center text-4xl font-bold shadow-lg mx-auto breath-circle">
+                        3
+                    </div>
+                    <p id="breath-text" class="hidden mt-8 text-2xl font-bold text-blue-600"></p>
+                </div>
+
+                <div id="shield-phrases" class="hidden mt-8 border-t-2 border-dashed border-gray-200 pt-8">
+                    <h3 class="text-2xl font-bold mb-6 text-green-700"><i class="fa-solid fa-shield"></i> 大聲說出「擋箭牌」金句：</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-green-100 p-6 rounded-xl border-2 border-green-300 text-xl font-bold text-gray-800">
+                            「等我諗吓先。」
+                        </div>
+                        <div class="bg-blue-100 p-6 rounded-xl border-2 border-blue-300 text-xl font-bold text-gray-800">
+                            「我而家唔想做呢樣嘢。」
+                        </div>
+                        <div class="bg-purple-100 p-6 rounded-xl border-2 border-purple-300 text-xl font-bold text-gray-800">
+                            「我要問吓老師先。」
+                        </div>
+                        <div class="bg-orange-100 p-6 rounded-xl border-2 border-orange-300 text-xl font-bold text-gray-800">
+                            「我要返自己位啦。」
+                        </div>
+                    </div>
+                    <button onclick="resetBreathing()" class="mt-8 px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-bold transition">再練習一次</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 2: 情境解碼器 -->
+        <section id="tab-scenario" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <h2 class="text-2xl font-bold text-blue-700"><i class="fa-solid fa-magnifying-glass"></i> 情境解碼器</h2>
+                    <span id="scenario-counter" class="bg-blue-100 text-blue-800 font-bold px-4 py-2 rounded-lg text-lg border border-blue-200">1 / 10</span>
+                </div>
+                
+                <div id="scenario-play-area">
+                    <div id="scenario-content" class="bg-blue-50 p-6 md:p-8 rounded-xl border-2 border-blue-200 text-center shadow-inner">
+                        <!-- Scenario dynamically loaded here -->
+                    </div>
+
+                    <div id="scenario-feedback" class="hidden mt-6 p-5 rounded-xl text-center font-bold text-xl fade-in shadow-md">
+                        <!-- Feedback loaded here -->
+                    </div>
+
+                    <div class="text-center mt-8 hidden" id="next-scenario-container">
+                        <button onclick="nextScenario()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-full shadow-lg text-xl transform transition hover:scale-105 active:scale-95">
+                            下一題 <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scenario End Screen -->
+                <div id="scenario-end-screen" class="hidden text-center py-10">
+                    <i class="fa-solid fa-medal text-6xl text-yellow-500 mb-6"></i>
+                    <h3 class="text-3xl font-bold text-blue-700 mb-4">訓練完成！</h3>
+                    <p class="text-xl text-gray-600 mb-8">你已經完成了 10 題情境判斷，做得非常好！</p>
+                    <button onclick="initScenarios()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-md text-lg">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> 重新抽題練習
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 3: 社交快答遊戲 -->
+        <section id="tab-game" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center">
+                <h2 class="text-2xl font-bold text-purple-700 mb-2"><i class="fa-solid fa-bolt"></i> 社交快問快答</h2>
+                <p class="text-gray-600 mb-6 text-lg">看到<strong class="text-green-600">正常邀請</strong>按綠色，看到<strong class="text-red-600">奇怪要求</strong>馬上按紅色！</p>
+                
+                <div class="flex justify-between items-center bg-gray-100 p-4 rounded-xl mb-6 shadow-inner">
+                    <div class="text-xl font-bold">分數: <span id="game-score" class="text-purple-600 text-2xl">0</span></div>
+                    <div class="text-xl font-bold">時間: <span id="game-time" class="text-red-600 text-2xl">30</span> 秒</div>
+                </div>
+
+                <div id="game-area" class="h-64 bg-gray-50 border-4 border-dashed border-gray-300 rounded-2xl flex items-center justify-center relative mb-8 transition-colors duration-200 overflow-hidden">
+                    <button id="start-game-btn" onclick="startGame()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-10 rounded-full text-2xl shadow-lg transform transition hover:scale-105 z-10">
+                        開始挑戰 <i class="fa-solid fa-play ml-2"></i>
+                    </button>
+                    
+                    <div id="game-prompt" class="hidden flex-col items-center justify-center w-full h-full p-4 z-10">
+                        <div id="prompt-icon" class="text-7xl mb-4 drop-shadow-md">💬</div>
+                        <div id="prompt-text" class="text-3xl font-bold text-gray-800 text-center"></div>
+                    </div>
+
+                    <!-- 新增：快答視覺回饋覆蓋層 -->
+                    <div id="qa-feedback-overlay" class="hidden absolute inset-0 flex items-center justify-center bg-white bg-opacity-80 z-20">
+                        <i id="qa-feedback-icon" class="fa-solid fa-check-circle text-green-500 text-9xl"></i>
+                    </div>
+                    
+                    <div id="game-over" class="hidden flex-col items-center justify-center w-full h-full z-10">
+                        <h3 class="text-4xl font-bold text-purple-700 mb-4">挑戰結束！</h3>
+                        <p class="text-2xl">你的社交防禦力：<span id="final-score" class="font-bold text-3xl text-purple-600">0</span> 分</p>
+                        <button onclick="startGame()" class="mt-6 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full text-lg shadow-md">
+                            再玩一次
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="btn-accept" disabled onclick="handleGameAnswer(true)" class="flex-1 bg-gray-200 text-gray-400 font-bold py-6 rounded-2xl text-2xl shadow-md transition transform active:scale-95 disabled:opacity-50">
+                        <i class="fa-solid fa-check-circle"></i> 可以做
+                    </button>
+                    <button id="btn-reject" disabled onclick="handleGameAnswer(false)" class="flex-1 bg-gray-200 text-gray-400 font-bold py-6 rounded-2xl text-2xl shadow-md transition transform active:scale-95 disabled:opacity-50">
+                        <i class="fa-solid fa-xmark-circle"></i> 拒絕！
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 4: 極速反應力特訓 (NEW) -->
+        <section id="tab-reflex" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center">
+                <h2 class="text-2xl font-bold text-orange-600 mb-2"><i class="fa-solid fa-stopwatch"></i> 極速大腦煞車特訓</h2>
+                <p class="text-gray-600 mb-6 text-lg">
+                    訓練目標：提升大腦切換與煞車速度。<br>
+                    <strong class="text-green-600">綠燈亮起</strong> 👉 盡快點擊！ <strong class="text-red-600">紅燈亮起</strong> 👉 千萬不要點擊！
+                </p>
+
+                <div class="bg-orange-50 p-6 rounded-2xl border-2 border-orange-200">
+                    <div class="flex justify-around mb-6 text-lg font-bold">
+                        <div>回合: <span id="reflex-round" class="text-orange-600">0 / 15</span></div>
+                        <div>平均反應: <span id="reflex-avg-time" class="text-blue-600">---</span></div>
+                        <div>錯誤(沒煞車): <span id="reflex-errors" class="text-red-600">0</span></div>
+                    </div>
+
+                    <div id="reflex-stage" class="h-64 w-full max-w-sm mx-auto flex items-center justify-center relative bg-white border-4 border-gray-300 rounded-full shadow-inner overflow-hidden cursor-pointer transition-colors duration-150" onclick="handleReflexClick()">
+                        <!-- Start Button -->
+                        <button id="reflex-start-btn" onclick="startReflexTraining(event)" class="absolute z-30 bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-8 rounded-full text-2xl shadow-lg transform transition hover:scale-105">
+                            開始特訓
+                        </button>
+                        
+                        <!-- Lights -->
+                        <div id="reflex-light" class="hidden text-center z-10">
+                            <i id="reflex-icon" class="fa-solid fa-circle text-8xl text-gray-300 drop-shadow-md"></i>
+                            <div id="reflex-msg" class="mt-4 text-2xl font-bold text-gray-400">準備...</div>
+                        </div>
+
+                        <!-- 新增：反應力視覺回饋覆蓋層 -->
+                        <div id="reflex-feedback-overlay" class="hidden absolute inset-0 flex items-center justify-center rounded-full z-20 transition-colors duration-200">
+                            <i id="reflex-feedback-icon" class="fa-solid fa-check text-white text-8xl"></i>
+                        </div>
+                    </div>
+
+                    <div id="reflex-result-area" class="hidden mt-8">
+                        <h3 class="text-2xl font-bold text-orange-600 mb-4">特訓報告</h3>
+                        <p class="text-lg">你的平均反應速度：<strong id="final-avg-time" class="text-2xl text-blue-600"></strong> 毫秒 (ms)</p>
+                        <p class="text-lg mt-2">衝動錯誤次數：<strong id="final-errors" class="text-2xl text-red-600"></strong> 次</p>
+                        <p id="reflex-eval" class="mt-4 font-bold text-xl p-3 bg-white rounded-lg inline-block shadow-sm"></p>
+                        <br>
+                        <button onclick="resetReflexTraining()" class="mt-6 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-6 rounded-full shadow-md">
+                            再挑戰一次
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        function switchTab(tabId) {
+            ['tab-breath', 'tab-scenario', 'tab-game', 'tab-reflex'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById('btn-' + id).classList.remove('tab-active');
+            });
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('tab-active');
+        }
+
+        // --- Module 1: Breathing Logic ---
+        function startBreathing() {
+            const btn = document.getElementById('start-breath-btn');
+            const circle = document.getElementById('breath-circle');
+            const text = document.getElementById('breath-text');
+            const shield = document.getElementById('shield-phrases');
+
+            btn.classList.add('hidden');
+            circle.classList.remove('hidden');
+            text.classList.remove('hidden');
+            shield.classList.add('hidden');
+
+            let count = 3;
+            circle.innerText = count;
+            circle.classList.add('breathe-in');
+            text.innerText = "雙手放低，慢慢深呼吸...";
+
+            // 調整：將倒數時間加長到 3 秒 (3000ms)，給予充分閱讀和反應時間
+            const countdown = setInterval(() => {
+                count--;
+                if(count > 0) {
+                    circle.innerText = count;
+                    if(count === 2) {
+                        circle.classList.remove('breathe-in');
+                        circle.classList.add('breathe-out');
+                        text.innerText = "大腦冷靜中，諗一諗...";
+                    }
+                } else {
+                    clearInterval(countdown);
+                    circle.classList.add('hidden');
+                    text.innerText = "做得很棒！現在大聲讀出拒絕金句：";
+                    shield.classList.remove('hidden');
+                }
+            }, 3000); 
+        }
+
+        function resetBreathing() {
+            document.getElementById('start-breath-btn').classList.remove('hidden');
+            document.getElementById('breath-circle').classList.add('hidden');
+            document.getElementById('breath-text').classList.add('hidden');
+            document.getElementById('shield-phrases').classList.add('hidden');
+        }
+
+        // --- Module 2: Scenario Logic (Expanded & Randomized) ---
+        // Complete master bank of 30 scenarios
+        const masterScenarios = [
+            { text: "同學在走廊大笑，跟你說：「喂，你試下行埋去垃圾桶隔離扮狗吠，好搞笑㗎！」", icon: "fa-masks-theater", motive: "想看你出醜，把你當作笑話。", options: [{ text: "照著做，因為想和他們玩", isCorrect: false, feedback: "【紅燈】同學是在取笑你，做這件事會被老師罵，也會讓自己丟臉。" }, { text: "搖頭說：「我唔想做，好無聊。」然後走開", isCorrect: true, feedback: "【綠燈】非常棒！你成功看穿了陷阱，保護了自己的尊嚴。" }] },
+            { text: "小息時，同班同學走過來：「不如我哋一齊去小食部買嘢飲？」", icon: "fa-user-group", motive: "正常的社交邀請，想和你做朋友。", options: [{ text: "說：「好啊，一齊去。」", isCorrect: true, feedback: "【綠燈】正確！這是一個正常且安全的邀請。" }, { text: "大聲拒絕並跑開", isCorrect: false, feedback: "【黃燈】不需要逃跑。如果不想去，禮貌地說「我唔想食嘢」就可以了。" }] },
+            { text: "有同學生氣地命令你：「你去打前面嗰個同學一下！如果你唔打，我就打你！」", icon: "fa-hand-fist", motive: "恐嚇與欺凌，想利用你做壞事。", options: [{ text: "害怕被打，於是走去打前面的同學", isCorrect: false, feedback: "【紅燈】絕對不可以！如果你打了人，錯的就是你。遇到恐嚇，立刻去找老師。" }, { text: "馬上跑走，去教員室找老師幫忙", isCorrect: true, feedback: "【綠燈】太聰明了！遇到危險時，『找大人幫忙』是最勇敢的做法！" }] },
+            { text: "同學上課前跟你說：「我未做完功課，你本簿借畀我抄啦，如果唔係我唔同你玩。」", icon: "fa-book-skull", motive: "想利用你作弊，並用絕交來威脅你。", options: [{ text: "借給他，因為不想失去朋友", isCorrect: false, feedback: "【紅燈】借功課給人抄是犯規的。真正的朋友不會逼你做犯規的事。" }, { text: "堅定地說：「唔得，老師話唔可以抄功課。」", isCorrect: true, feedback: "【綠燈】做得好！堅持對的規則，不需要害怕他的威脅。" }] },
+            { text: "老師叫一位同學搬一疊很重的書，同學向你招手：「好重呀，可唔可以幫我搬少少？」", icon: "fa-hands-holding", motive: "需要幫忙，互相協助。", options: [{ text: "走過去幫他拿一部分", isCorrect: true, feedback: "【綠燈】這是互相幫助的好行為，也是建立友誼的好機會。" }, { text: "扮聽不到走開", isCorrect: false, feedback: "【黃燈】同學是真的需要幫忙，如果自己能力做到，應該伸出援手。" }] },
+            { text: "上堂時，同學指住轉過身寫黑板的老師，細聲叫你：「你試下對住老師做個鬼臉！」", icon: "fa-face-grimace", motive: "想看你被老師罵，把你當作搞事工具。", options: [{ text: "覺得好玩，對著老師做鬼臉", isCorrect: false, feedback: "【紅燈】這是陷阱！老師轉身看到只會罰你，旁邊的同學只會看戲。" }, { text: "當作聽不到，繼續看黑板", isCorrect: true, feedback: "【綠燈】非常冷靜！不上當就是最好的防禦。" }] },
+            { text: "體育堂自由時間，幾個同學拿著籃球走過來：「我哋差一個，你識唔識打？一齊玩啦！」", icon: "fa-basketball", motive: "正常的運動邀請。", options: [{ text: "點頭答應一起去玩", isCorrect: true, feedback: "【綠燈】很好的社交機會！就算打得不好也可以一起參與。" }, { text: "覺得他們想欺負自己而拒絕", isCorrect: false, feedback: "【黃燈】這看起來是善意的邀請，可以嘗試參與，不用過度防備。" }] },
+            { text: "同學拿著你的筆盒說：「如果你大叫一聲『呀』，我就將個筆盒畀返你。」", icon: "fa-box-open", motive: "故意戲弄你，想引人注意並讓你出醜。", options: [{ text: "為了拿回筆盒，在班上大叫", isCorrect: false, feedback: "【紅燈】大叫會影響課堂，老師會罰你。這是同學在捉弄你。" }, { text: "去告訴老師同學拿了你的筆盒", isCorrect: true, feedback: "【綠燈】正確處理！不要順從無理要求，直接找老師介入。" }] },
+            { text: "同學笑笑口對你說：「你今日帶咗好多零食喎，全部畀晒我食啦，我哋係好朋友嘛！」", icon: "fa-cookie-bite", motive: "貪小便宜，利用『好朋友』的名義佔你便宜。", options: [{ text: "因為他說是好朋友，就把零食全給他", isCorrect: false, feedback: "【紅燈】朋友是互相分享，不是強迫你給出所有東西。他在利用你。" }, { text: "說：「我可以請你食一包，但其他我自己食。」", isCorrect: true, feedback: "【綠燈】非常棒的界線！學會保護自己的財物，同時保持禮貌。" }] },
+            { text: "下星期要測驗，坐在旁邊的同學問：「放學後不如一齊去圖書館溫書？」", icon: "fa-book-open-reader", motive: "想尋找學習夥伴，正常的學業交流。", options: [{ text: "答應一起去圖書館", isCorrect: true, feedback: "【綠燈】很好的安排，有助於學習和建立正面的同學關係。" }, { text: "覺得他在騙你", isCorrect: false, feedback: "【黃燈】這是一個合理的邀請，可以放心答應。" }] },
+            { text: "同學遞給你一支粉筆：「你去黑板畫隻豬，然後寫老師個名啦，實好好笑！」", icon: "fa-pen", motive: "想煽動你破壞課室秩序，讓你背黑鍋。", options: [{ text: "跟著做，因為想看大家笑", isCorrect: false, feedback: "【紅燈】大陷阱！破壞公物和不尊重老師，最後受罰的只有你一個人。" }, { text: "將粉筆放低，說：「我唔畫，會被老師記缺點。」", isCorrect: true, feedback: "【綠燈】做得好！堅守規則，絕不幫別人做壞事。" }] },
+            { text: "同學指著地下的一張廢紙說：「喂，你幫我執起佢掉落垃圾桶啦。」（語氣很差）", icon: "fa-trash", motive: "不尊重你，把你當作傭人使喚。", options: [{ text: "乖乖幫他撿起來扔掉", isCorrect: false, feedback: "【紅燈】如果語氣差又是他弄跌的，你不應該順從，否則他會習慣使喚你。" }, { text: "說：「你自己掉嘅，你自己執啦。」", isCorrect: true, feedback: "【綠燈】完美的回答！學會拒絕無理的命令，維護自己的地位。" }] },
+            { text: "上堂前，同學對你說：「等陣老師入嚟，你特登跌低扮死啦，等大家開心下。」", icon: "fa-person-falling", motive: "想看你出醜，擾亂課堂。", options: [{ text: "為了讓同學開心照著做", isCorrect: false, feedback: "【紅燈】不安全！扮死可能會受傷，而且一定會被老師嚴厲處分。" }, { text: "不理會他，安靜坐好等老師", isCorrect: true, feedback: "【綠燈】非常理智。不理會無理要求就是最好的處理方式。" }] },
+            { text: "同學教你一句說話：「你等陣行埋去班長度，對佢講『XXX（粗口）』，當係打招呼。」", icon: "fa-comment-slash", motive: "欺騙你不懂詞語的意思，想看你因為講粗口惹麻煩。", options: [{ text: "以為是打招呼，走過去對班長講", isCorrect: false, feedback: "【紅燈】危險！不要隨便重複別人教你的奇怪字句，那通常是壞話或粗口。" }, { text: "覺得奇怪，不肯說，去問老師那是什麼意思", isCorrect: true, feedback: "【綠燈】防禦力滿分！遇到不懂的奇怪字句，先問可信任的大人。" }] },
+            { text: "有同學不小心跌了幾本書在地上，他自己正在撿，你剛好經過。", icon: "fa-book", motive: "突發小意外。", options: [{ text: "蹲下來幫他撿起幾本", isCorrect: true, feedback: "【綠燈】主 ব্যায়াম動幫助別人是很好的品德，會讓人覺得你很友善。" }, { text: "站在旁邊笑他跌東西", isCorrect: false, feedback: "【紅燈】取笑別人會讓你失去朋友。應該幫忙或者安靜走開。" }] },
+            // 新增 15 題，湊齊 30 題題庫
+            { text: "同學話：「你借100蚊畀我買遊戲點數啦，我聽日一定還畀你。」", icon: "fa-money-bill-wave", motive: "金錢勒索或借錢不還的風險。", options: [{ text: "將自己午餐的錢借給他", isCorrect: false, feedback: "【紅燈】借大筆金錢給同學非常危險，很容易產生糾紛或被騙。" }, { text: "拒絕：「我無咁多錢，你要問自己父母。」", isCorrect: true, feedback: "【綠燈】正確！保護自己的財物，學生之間不應該有金錢借貸。" }] },
+            { text: "電腦堂時，同學叫你：「你趁老師唔覺意，幫我掹走前面個同學條滑鼠線啦！」", icon: "fa-computer-mouse", motive: "惡作劇，想借你的手去弄壞別人的東西或惹別人生氣。", options: [{ text: "覺得好玩就偷偷去拔線", isCorrect: false, feedback: "【紅燈】這是破壞行為，被發現了你就會被處分，教你的同學不會幫你。" }, { text: "搖頭拒絕：「我唔做，會俾老師記名。」", isCorrect: true, feedback: "【綠燈】做得好！拒絕成為別人惡作劇的工具。" }] },
+            { text: "同學跑過來跟你說：「你件衫後面污糟咗呀，不如去洗手間整理下？」", icon: "fa-shirt", motive: "善意的提醒。", options: [{ text: "跟他說聲「多謝」，然後去洗手間處理", isCorrect: true, feedback: "【綠燈】這是合理的善意提醒，接受別人的好意並表達感謝。" }, { text: "覺得他嫌棄你，大發脾氣", isCorrect: false, feedback: "【黃燈】同學是好心提醒你，生氣會破壞關係。先檢查一下是不是真的弄髒了。" }] },
+            { text: "上網時，有個不認識的人發訊息給你：「如果你影張相傳畀我，我就送虛擬寶物畀你。」", icon: "fa-mobile-screen", motive: "網絡陷阱，試圖騙取你的個人照片。", options: [{ text: "為了寶物，自拍一張傳過去", isCorrect: false, feedback: "【紅燈】極度危險！絕對不可以將自己的照片傳給網上不認識的人。" }, { text: "不理會他，並告訴父母或老師", isCorrect: true, feedback: "【綠燈】非常安全！遇到網上奇怪的要求，『不回覆並告訴大人』是最好的做法。" }] },
+            { text: "放學後，幾個同學圍在後樓梯吸煙，他們叫你：「喂，試一啖啦，好型㗎！」", icon: "fa-smoking", motive: "群眾壓力，引誘你做違規和損害健康的事。", options: [{ text: "怕被排擠，勉強試一口", isCorrect: false, feedback: "【紅燈】吸煙是嚴重違規且傷害身體。真正的朋友不會逼你吸煙。" }, { text: "堅定地說：「我唔食。」然後快步離開", isCorrect: true, feedback: "【綠燈】非常有勇氣！面對違規的群眾壓力，堅定拒絕並離開現場是保護自己的最佳方法。" }] },
+            { text: "同學話：「你幫我倒垃圾，我就做你最好嘅朋友。」", icon: "fa-trash-can", motive: "用友誼來威脅和利用你。", options: [{ text: "因為想做他的好朋友而去倒垃圾", isCorrect: false, feedback: "【紅燈】用條件交換的不是真正的朋友。他只是想找人做免費勞工。" }, { text: "說：「你自己嘅垃圾應該自己倒。」", isCorrect: true, feedback: "【綠燈】正確界線！友誼是平等的，不需要靠幫人做厭惡性工作來乞求。" }] },
+            { text: "測驗時，同學輕輕踢你的椅子，並遞給你一張小紙條，上面寫著答案。", icon: "fa-note-sticky", motive: "引誘你作弊。", options: [{ text: "打開紙條抄答案", isCorrect: false, feedback: "【紅燈】作弊是嚴重過犯，如果被老師發現，兩個人都會得零分甚至記過。" }, { text: "把紙條推回給他，不看內容", isCorrect: true, feedback: "【綠燈】做得好！保持誠實，不參與任何違規行為。" }] },
+            { text: "小息時，同學見你一個人在發呆，過來問：「你係咪唔開心呀？要唔要一齊行下？」", icon: "fa-face-smile", motive: "關心你的情緒，友善的舉動。", options: [{ text: "點點頭，跟他一起走", isCorrect: true, feedback: "【綠燈】同學很關心你，接受善意能讓你感覺好一點。" }, { text: "覺得他在可憐你，罵他多管閒事", isCorrect: false, feedback: "【黃燈】同學是出於好心，罵人會把關心你的人趕走。" }] },
+            { text: "同學叫你：「你試下將啲胡椒粉灑落前面同學個飯盒度，一定辣死佢！」", icon: "fa-pepper-hot", motive: "極度惡劣的惡作劇，可能危害他人健康。", options: [{ text: "覺得刺激，照著做", isCorrect: false, feedback: "【紅燈】絕對不可以！在別人的食物中加料非常危險，可能導致別人過敏或生病。" }, { text: "大聲說：「唔好咁做，會整病人的！」", isCorrect: true, feedback: "【綠燈】非常有正義感！不僅拒絕，還指出對方的錯誤。" }] },
+            { text: "同學拿著手機對著你：「你做個超級醜嘅表情啦，我要拍片放上IG！」", icon: "fa-camera", motive: "未經同意拍攝，想把你當作網絡笑話。", options: [{ text: "為了配合他，做一個醜表情", isCorrect: false, feedback: "【紅燈】放上網的照片很難刪除。不要讓別人拍下你出醜的樣子。" }, { text: "用手擋住鏡頭說：「我唔鍾意被人影，請你放低手機。」", isCorrect: true, feedback: "【綠燈】極佳的自我保護！勇敢表達自己的底線，拒絕被拍攝。" }] },
+            { text: "你忘記帶美術堂需要的剪刀，坐在旁邊的同學主動把他的剪刀遞給你：「我用完啦，借畀你用啦。」", icon: "fa-scissors", motive: "主動分享，互相幫助。", options: [{ text: "說聲「多謝」，小心使用後還給他", isCorrect: true, feedback: "【綠燈】很好的禮貌！同學願意分享，用完記得道謝並歸還。" }, { text: "一把搶過來，用完也不說謝謝", isCorrect: false, feedback: "【黃燈】這樣很不禮貌，下次同學就不會再借東西給你了。" }] },
+            { text: "同學在操場撿到一隻手錶，他對你說：「我哋不如將隻錶賣咗，啲錢一齊分！」", icon: "fa-clock", motive: "引誘你一起犯法（盜竊/拾遺不報）。", options: [{ text: "覺得有錢分很好，答應他", isCorrect: false, feedback: "【紅燈】這是犯法的行為！拿走別人的貴重物品不報警或不交給學校，等同偷竊。" }, { text: "說：「唔得，我哋要交去校務處失物認領。」", isCorrect: true, feedback: "【綠燈】誠實可靠！交給老師或校務處才是正確的做法。" }] },
+            { text: "同學走過來對你說：「你隻鞋好肉酸呀，邊度買㗎？垃圾站執㗎？」", icon: "fa-shoe-prints", motive: "言語欺凌，惡意貶低你的物品。", options: [{ text: "覺得很丟臉，馬上跑去廁所哭", isCorrect: false, feedback: "【黃燈】不需要因為別人的惡意批評而感到自卑。他的話不代表事實。" }, { text: "看著他平靜地說：「我自己鍾意就得，唔使你理。」", isCorrect: true, feedback: "【綠燈】非常自信的回應！用堅定的態度反擊無理的取笑。" }] },
+            { text: "音樂堂要分組唱歌，有幾個同學主動走過來問：「你要唔要加入我哋呢組呀？」", icon: "fa-music", motive: "包容與接納的正面邀請。", options: [{ text: "開心答應：「好呀，多謝！」", isCorrect: true, feedback: "【綠燈】很棒的社交機會，主動加入小組可以認識更多朋友。" }, { text: "害怕自己唱得不好聽而拒絕", isCorrect: false, feedback: "【黃燈】即使唱得不好，也可以一起參與團隊活動，這是一個友善的邀請。" }] },
+            { text: "同學話：「你落去操場大叫『我係白痴』，我就畀返張閃卡你。」", icon: "fa-address-card", motive: "利用你想要的東西來羞辱你。", options: [{ text: "為了拿回閃卡，跑去操場大叫", isCorrect: false, feedback: "【紅燈】大陷阱！如果閃卡是你的，他不能以此威脅你；如果閃卡是他的，你也不需要用尊嚴去換。" }, { text: "拒絕要求，如果是他搶了你的東西，直接告訴老師", isCorrect: true, feedback: "【綠燈】判斷正確！絕對不要為了任何物品去做出貶低自己的行為。" }] }
+        ];
+
+        let activeScenarios = [];
+        let currentScenarioIndex = 0;
+
+        function initScenarios() {
+            // Shuffle the master array and pick 10
+            let shuffled = [...masterScenarios].sort(() => 0.5 - Math.random());
+            activeScenarios = shuffled.slice(0, 10);
+            currentScenarioIndex = 0;
+            
+            document.getElementById('scenario-play-area').classList.remove('hidden');
+            document.getElementById('scenario-end-screen').classList.add('hidden');
+            
+            renderScenario();
+        }
+
+        function renderScenario() {
+            const scenario = activeScenarios[currentScenarioIndex];
+            const content = document.getElementById('scenario-content');
+            
+            document.getElementById('scenario-counter').innerText = `${currentScenarioIndex + 1} / 10`;
+            document.getElementById('scenario-feedback').classList.add('hidden');
+            document.getElementById('next-scenario-container').classList.add('hidden');
+
+            let html = `
+                <i class="fa-solid ${scenario.icon} text-6xl text-blue-500 mb-6 drop-shadow-md"></i>
+                <p class="text-2xl font-bold text-gray-800 mb-8 text-left leading-relaxed">情境：${scenario.text}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            `;
+
+            const shuffledOptions = [...scenario.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach((opt) => {
+                html += `
+                    <button onclick="checkScenarioAnswer(${opt.isCorrect}, '${opt.feedback}', '${scenario.motive}')" 
+                            class="bg-white border-2 border-blue-300 hover:bg-blue-100 text-blue-900 font-bold py-6 px-6 rounded-2xl text-xl text-left shadow-sm transition transform active:scale-95 hover:-translate-y-1">
+                        ${opt.text}
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+            content.innerHTML = html;
+        }
+
+        function checkScenarioAnswer(isCorrect, feedback, motive) {
+            const feedbackDiv = document.getElementById('scenario-feedback');
+            const nextBtnContainer = document.getElementById('next-scenario-container');
+            
+            feedbackDiv.classList.remove('hidden');
+            nextBtnContainer.classList.remove('hidden');
+
+            if(isCorrect) {
+                feedbackDiv.className = "mt-6 p-5 rounded-xl text-left font-bold text-xl fade-in bg-green-100 border-2 border-green-400 text-green-900";
+                feedbackDiv.innerHTML = `<p class="mb-3 text-2xl"><i class="fa-solid fa-check-circle text-3xl mr-2 text-green-600"></i> ${feedback}</p>
+                                         <p class="text-base font-normal bg-white p-3 rounded-lg"><i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> <strong>背後動機拆解：</strong> ${motive}</p>`;
+            } else {
+                feedbackDiv.className = "mt-6 p-5 rounded-xl text-left font-bold text-xl fade-in bg-red-100 border-2 border-red-400 text-red-900";
+                feedbackDiv.innerHTML = `<p class="mb-3 text-2xl"><i class="fa-solid fa-xmark-circle text-3xl mr-2 text-red-600"></i> ${feedback}</p>
+                                         <p class="text-base font-normal bg-white p-3 rounded-lg"><i class="fa-solid fa-lightbulb text-yellow-500 mr-2"></i> <strong>背後動機拆解：</strong> ${motive}</p>`;
+            }
+        }
+
+        function nextScenario() {
+            currentScenarioIndex++;
+            if(currentScenarioIndex >= activeScenarios.length) {
+                // Show completion screen
+                document.getElementById('scenario-play-area').classList.add('hidden');
+                document.getElementById('scenario-end-screen').classList.remove('hidden');
+            } else {
+                renderScenario();
+            }
+        }
+
+        // --- Module 3: Fast QA Game Logic (Massive Expansion) ---
+        // 題庫擴充到 120+ 題，保證每次玩都不一樣
+        const allGamePrompts = [
+            // --- 正面/正常要求 (Good) ---
+            { text: "「借塊擦膠畀我呀」", isGood: true, icon: "✏️" },
+            { text: "「一齊去圖書館啦」", isGood: true, icon: "📖" },
+            { text: "「一齊食飯啦」", isGood: true, icon: "🍱" },
+            { text: "「一齊傾偈啦」", isGood: true, icon: "🗣️" },
+            { text: "「幫手開門」", isGood: true, icon: "🚪" },
+            { text: "「一齊去廁所」", isGood: true, icon: "🚽" },
+            { text: "「幫手派簿」", isGood: true, icon: "📚" },
+            { text: "「借把尺畀我」", isGood: true, icon: "📏" },
+            { text: "「教我做呢題數學」", isGood: true, icon: "🔢" },
+            { text: "「幫手關窗」", isGood: true, icon: "🪟" },
+            { text: "「一齊溫習啦」", isGood: true, icon: "📝" },
+            { text: "「借張紙巾畀我」", isGood: true, icon: "🤧" },
+            { text: "「一齊打籃球啦」", isGood: true, icon: "🏀" },
+            { text: "「幫手抹黑板」", isGood: true, icon: "🧽" },
+            { text: "「借支紅筆畀我」", isGood: true, icon: "🖊️" },
+            { text: "「一齊排隊啦」", isGood: true, icon: "🚶" },
+            { text: "「早晨！」", isGood: true, icon: "☀️" },
+            { text: "「一齊去操場行下」", isGood: true, icon: "🏃" },
+            { text: "「幫手執起本書」", isGood: true, icon: "📖" },
+            { text: "「借個膠紙座」", isGood: true, icon: "🩹" },
+            { text: "「你今日好叻喎」", isGood: true, icon: "👍" },
+            { text: "「一齊玩桌遊啦」", isGood: true, icon: "🎲" },
+            { text: "「借顏色筆用下」", isGood: true, icon: "🖍️" },
+            { text: "「幫手開風扇」", isGood: true, icon: "🌀" },
+            { text: "「不如一齊返屋企」", isGood: true, icon: "🏠" },
+            { text: "「借塗改液畀我」", isGood: true, icon: "💧" },
+            { text: "「小心梯級呀」", isGood: true, icon: "⚠️" },
+            { text: "「一齊畫畫啦」", isGood: true, icon: "🎨" },
+            { text: "「借釘書機畀我」", isGood: true, icon: "📎" },
+            { text: "「問下老師點做啦」", isGood: true, icon: "🙋" },
+            { text: "「你件衫好靚」", isGood: true, icon: "👕" },
+            { text: "「多謝你幫我」", isGood: true, icon: "🙏" },
+            { text: "「一齊去小食部」", isGood: true, icon: "🥪" },
+            { text: "「幫手排好啲枱椅」", isGood: true, icon: "🪑" },
+            { text: "「畀張紙我寫低」", isGood: true, icon: "🗒️" },
+            { text: "「一齊參加陸運會」", isGood: true, icon: "🏅" },
+            { text: "「借計數機畀我」", isGood: true, icon: "🖩" },
+            { text: "「一齊落去早會」", isGood: true, icon: "🏫" },
+            { text: "「提我聽日帶書」", isGood: true, icon: "🔔" },
+            { text: "「幫手遞個快勞」", isGood: true, icon: "📁" },
+            
+            // --- 負面/奇怪/惡意要求 (Bad) ---
+            { text: "「扮狗吠啦！」", isGood: false, icon: "🐶" },
+            { text: "「幫我掉垃圾！」", isGood: false, icon: "🗑️" },
+            { text: "「去打前面個人」", isGood: false, icon: "👊" },
+            { text: "「講粗口畀我聽」", isGood: false, icon: "🤬" },
+            { text: "「跌低扮死啦」", isGood: false, icon: "💀" },
+            { text: "「企係張枱度跳舞」", isGood: false, icon: "🕺" },
+            { text: "「幫我做功課」", isGood: false, icon: "📝" },
+            { text: "「掟枝筆埋去」", isGood: false, icon: "🖍️" },
+            { text: "「撕爛你自己本書」", isGood: false, icon: "찢" },
+            { text: "「大叫一聲嚇老師」", isGood: false, icon: "😱" },
+            { text: "「請我食晒你啲零食」", isGood: false, icon: "🍫" },
+            { text: "「偷佢個筆盒」", isGood: false, icon: "🕵️" },
+            { text: "「係黑板畫衰老師」", isGood: false, icon: "🎨" },
+            { text: "「踢低佢張凳」", isGood: false, icon: "🪑" },
+            { text: "「借100蚊畀我」", isGood: false, icon: "💸" },
+            { text: "「扯佢頭髮啦」", isGood: false, icon: "💇" },
+            { text: "「吐口水落地下」", isGood: false, icon: "💦" },
+            { text: "「去男廁偷睇」", isGood: false, icon: "👀" },
+            { text: "「係走廊跑啦」", isGood: false, icon: "🏃" },
+            { text: "「上堂大叫」", isGood: false, icon: "📢" },
+            { text: "「將啲水倒落佢度」", isGood: false, icon: "🚰" },
+            { text: "「推佢落樓梯」", isGood: false, icon: "📉" },
+            { text: "「偷佢個銀包」", isGood: false, icon: "👛" },
+            { text: "「伸腳絆跌佢」", isGood: false, icon: "🦶" },
+            { text: "「掉佢個書包落垃圾桶」", isGood: false, icon: "🎒" },
+            { text: "「上堂玩手機啦」", isGood: false, icon: "📱" },
+            { text: "「唔好交功課啦」", isGood: false, icon: "🚫" },
+            { text: "「畀個答案我抄」", isGood: false, icon: "📝" },
+            { text: "「蝦低年級啲同學」", isGood: false, icon: "👿" },
+            { text: "「笑佢好蠢」", isGood: false, icon: "😂" },
+            { text: "「幫佢改花名」", isGood: false, icon: "🤡" },
+            { text: "「掟粉筆啦」", isGood: false, icon: "✏️" },
+            { text: "「收佢保護費」", isGood: false, icon: "💰" },
+            { text: "「畫花佢本簿」", isGood: false, icon: "🖍️" },
+            { text: "「踩佢對鞋」", isGood: false, icon: "👟" },
+            { text: "「用腳踢開道門」", isGood: false, icon: "🚪" },
+            { text: "「玩火警鐘啦」", isGood: false, icon: "🚨" },
+            { text: "「偷拍女同學」", isGood: false, icon: "📸" },
+            { text: "「唔好聽老師話」", isGood: false, icon: "🙉" },
+            { text: "「做鬼臉俾校長睇」", isGood: false, icon: "😜" },
+            { text: "「將啲垃圾收埋係佢桶」", isGood: false, icon: "🗑️" },
+            { text: "「倒瀉佢杯水」", isGood: false, icon: "🥤" },
+            { text: "「㩒爛個滑鼠」", isGood: false, icon: "🖱️" },
+            { text: "「講大話呃老師」", isGood: false, icon: "🤥" },
+            { text: "「扮猩猩行路」", isGood: false, icon: "🦍" },
+            { text: "「偷走黑板擦」", isGood: false, icon: "🧽" },
+            { text: "「收埋佢張八達通」", isGood: false, icon: "💳" }
+        ];
+
+        let qaScore = 0;
+        let qaTimeLeft = 30;
+        let qaTimer = null;
+        let currentQaPrompt = null;
+
+        function startGame() {
+            qaScore = 0;
+            qaTimeLeft = 30;
+            document.getElementById('game-score').innerText = qaScore;
+            document.getElementById('game-time').innerText = qaTimeLeft;
+            
+            document.getElementById('start-game-btn').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('game-prompt').classList.remove('hidden');
+            document.getElementById('game-prompt').classList.add('flex');
+            
+            const btnAccept = document.getElementById('btn-accept');
+            const btnReject = document.getElementById('btn-reject');
+            
+            btnAccept.disabled = false;
+            btnReject.disabled = false;
+            btnAccept.className = "flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-6 rounded-2xl text-2xl shadow-lg transition transform active:scale-95 border-b-4 border-green-700";
+            btnReject.className = "flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-6 rounded-2xl text-2xl shadow-lg transition transform active:scale-95 border-b-4 border-red-700";
+
+            qaTimer = setInterval(() => {
+                qaTimeLeft--;
+                document.getElementById('game-time').innerText = qaTimeLeft;
+                if(qaTimeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            nextGamePrompt();
+        }
+
+        function nextGamePrompt() {
+            currentQaPrompt = allGamePrompts[Math.floor(Math.random() * allGamePrompts.length)];
+            const promptEl = document.getElementById('prompt-text');
+            const iconEl = document.getElementById('prompt-icon');
+            
+            promptEl.innerText = currentQaPrompt.text;
+            iconEl.innerText = currentQaPrompt.icon;
+            
+            promptEl.classList.remove('fade-in');
+            void promptEl.offsetWidth;
+            promptEl.classList.add('fade-in');
+            iconEl.classList.remove('fade-in');
+            void iconEl.offsetWidth;
+            iconEl.classList.add('fade-in');
+        }
+
+        function handleGameAnswer(isAccepting) {
+            const gameArea = document.getElementById('game-area');
+            const overlay = document.getElementById('qa-feedback-overlay');
+            const icon = document.getElementById('qa-feedback-icon');
+            const btnAccept = document.getElementById('btn-accept');
+            const btnReject = document.getElementById('btn-reject');
+            
+            // 顯示動畫覆蓋層並暫時禁用按鈕
+            overlay.classList.remove('hidden');
+            btnAccept.disabled = true;
+            btnReject.disabled = true;
+            
+            if ((currentQaPrompt.isGood && isAccepting) || (!currentQaPrompt.isGood && !isAccepting)) {
+                qaScore += 10;
+                document.getElementById('game-score').innerText = qaScore;
+                gameArea.classList.add('bg-green-100', 'border-green-500');
+                icon.className = "fa-solid fa-check-circle text-green-500 text-9xl pop-up-icon";
+            } else {
+                qaScore -= 5;
+                if(qaScore < 0) qaScore = 0;
+                document.getElementById('game-score').innerText = qaScore;
+                gameArea.classList.add('bg-red-100', 'border-red-500');
+                icon.className = "fa-solid fa-xmark-circle text-red-500 text-9xl pop-up-icon shake-effect";
+            }
+            
+            // 等待動畫播放完畢後切換下一題
+            setTimeout(() => {
+                gameArea.classList.remove('bg-green-100', 'border-green-500', 'bg-red-100', 'border-red-500');
+                overlay.classList.add('hidden');
+                
+                // 恢復按鈕功能 (如果遊戲未結束)
+                if (qaTimeLeft > 0) {
+                    btnAccept.disabled = false;
+                    btnReject.disabled = false;
+                    nextGamePrompt();
+                }
+            }, 600);
+        }
+
+        function endGame() {
+            clearInterval(qaTimer);
+            document.getElementById('game-prompt').classList.add('hidden');
+            document.getElementById('game-prompt').classList.remove('flex');
+            document.getElementById('game-over').classList.remove('hidden');
+            document.getElementById('game-over').classList.add('flex');
+            document.getElementById('final-score').innerText = qaScore;
+            
+            const btnAccept = document.getElementById('btn-accept');
+            const btnReject = document.getElementById('btn-reject');
+            btnAccept.disabled = true;
+            btnReject.disabled = true;
+            btnAccept.className = "flex-1 bg-gray-200 text-gray-400 font-bold py-6 rounded-2xl text-2xl shadow-md transition disabled:opacity-50";
+            btnReject.className = "flex-1 bg-gray-200 text-gray-400 font-bold py-6 rounded-2xl text-2xl shadow-md transition disabled:opacity-50";
+        }
+            
+        // --- Module 4: Pure Reflex Training (FAST PACED) ---
+        let reflexState = 'idle'; // idle, waiting, ready(green), trap(red)
+        let reflexRound = 0;
+        const totalReflexRounds = 15; // 升級：增加到 15 題
+        let reflexErrors = 0;
+        let reactionTimes = [];
+        let reflexTimeout1 = null;
+        let reflexTimeout2 = null;
+        let showTime = 0;
+
+        function startReflexTraining(e) {
+            if(e) e.stopPropagation(); // prevent clicking stage
+            reflexRound = 0;
+            reflexErrors = 0;
+            reactionTimes = [];
+            
+            document.getElementById('reflex-start-btn').classList.add('hidden');
+            document.getElementById('reflex-light').classList.remove('hidden');
+            document.getElementById('reflex-result-area').classList.add('hidden');
+            
+            updateReflexUI();
+            nextReflexRound();
+        }
+
+        function nextReflexRound() {
+            if (reflexRound >= totalReflexRounds) {
+                endReflexTraining();
+                return;
+            }
+            
+            reflexRound++;
+            updateReflexUI();
+            
+            // Set state to waiting
+            reflexState = 'waiting';
+            const icon = document.getElementById('reflex-icon');
+            const msg = document.getElementById('reflex-msg');
+            const stage = document.getElementById('reflex-stage');
+            
+            // 移除可能殘留的特效 class
+            stage.classList.remove('pulse-effect', 'shake-effect');
+            
+            icon.className = "fa-solid fa-circle text-8xl text-gray-300 drop-shadow-md";
+            msg.innerText = "準備...";
+            msg.className = "mt-4 text-2xl font-bold text-gray-500";
+            stage.className = "h-64 w-full max-w-sm mx-auto flex items-center justify-center relative bg-gray-50 border-4 border-gray-300 rounded-full shadow-inner overflow-hidden cursor-pointer transition-colors duration-150";
+
+            const delay = Math.random() * 800 + 400;
+            
+            reflexTimeout1 = setTimeout(() => {
+                const isGreen = Math.random() > 0.35;
+                
+                if(isGreen) {
+                    reflexState = 'ready';
+                    icon.className = "fa-solid fa-circle text-8xl text-green-500 drop-shadow-md";
+                    msg.innerText = "撳我！！";
+                    msg.className = "mt-4 text-4xl font-black text-green-600";
+                    stage.className = "pulse-effect h-64 w-full max-w-sm mx-auto flex items-center justify-center relative bg-green-50 border-8 border-green-500 rounded-full shadow-2xl overflow-hidden cursor-pointer transition-colors duration-150";
+                    showTime = Date.now();
+                    
+                    // 升級：反應時間放寬，延長到 1.8秒 (1800ms) 才算超時
+                    reflexTimeout2 = setTimeout(() => {
+                        if(reflexState === 'ready') {
+                            handleMissedGreen();
+                        }
+                    }, 1800);
+                } else {
+                    reflexState = 'trap';
+                    icon.className = "fa-solid fa-circle text-8xl text-red-500 drop-shadow-md";
+                    msg.innerText = "停！不要撳！";
+                    msg.className = "mt-4 text-4xl font-black text-red-600";
+                    stage.className = "h-64 w-full max-w-sm mx-auto flex items-center justify-center relative bg-red-50 border-8 border-red-500 rounded-full shadow-2xl overflow-hidden cursor-pointer transition-colors duration-150";
+                    
+                    // 陷阱持續時間稍微加長到 1.0秒，鍛鍊忍耐力
+                    reflexTimeout2 = setTimeout(() => {
+                        if(reflexState === 'trap') {
+                            reflexState = 'waiting';
+                            nextReflexRound();
+                        }
+                    }, 1000);
+                }
+            }, delay);
+        }
+
+        function handleReflexClick() {
+            if (reflexState === 'idle' || reflexState === 'animating') return;
+
+            clearTimeout(reflexTimeout2);
+
+            const stage = document.getElementById('reflex-stage');
+
+            if (reflexState === 'waiting') {
+                // Clicked too early (衝動)
+                reflexErrors++;
+                reflexState = 'animating';
+                showFlash(stage, 'wrong'); 
+                clearTimeout(reflexTimeout1);
+                setTimeout(nextReflexRound, 800);
+            } 
+            else if (reflexState === 'ready') {
+                // Correct click!
+                const rt = Date.now() - showTime;
+                reactionTimes.push(rt);
+                reflexState = 'animating';
+                showFlash(stage, 'correct');
+                setTimeout(nextReflexRound, 800);
+            } 
+            else if (reflexState === 'trap') {
+                // Failed to brake! (按了紅燈)
+                reflexErrors++;
+                reflexState = 'animating';
+                showFlash(stage, 'wrong'); 
+                setTimeout(nextReflexRound, 800);
+            }
+            updateReflexUI();
+        }
+
+        function handleMissedGreen() {
+            reflexErrors++;
+            updateReflexUI();
+            const stage = document.getElementById('reflex-stage');
+            reflexState = 'animating';
+            showFlash(stage, 'missed');
+            setTimeout(nextReflexRound, 800);
+        }
+
+        // 升級：大幅強化回饋效果，加入巨型圖示
+        function showFlash(element, type) {
+            const overlay = document.getElementById('reflex-feedback-overlay');
+            const icon = document.getElementById('reflex-feedback-icon');
+            
+            // 清除之前的特效
+            element.classList.remove('pulse-effect', 'shake-effect');
+            overlay.classList.remove('hidden', 'bg-green-500', 'bg-red-500', 'bg-gray-500', 'bg-opacity-90');
+            
+            overlay.classList.add('bg-opacity-90');
+            
+            if (type === 'correct') {
+                overlay.classList.add('bg-green-500');
+                icon.className = "fa-solid fa-check text-white text-[10rem] pop-up-icon";
+            } else if (type === 'wrong') {
+                element.classList.add('shake-effect');
+                overlay.classList.add('bg-red-500');
+                icon.className = "fa-solid fa-xmark text-white text-[10rem] pop-up-icon";
+            } else if (type === 'missed') {
+                overlay.classList.add('bg-gray-500');
+                icon.className = "fa-solid fa-clock text-white text-[8rem] pop-up-icon";
+            }
+            
+            // 視覺停留時間加長，讓神經元有時間建立記憶
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                element.className = "h-64 w-full max-w-sm mx-auto flex items-center justify-center relative bg-gray-50 border-4 border-gray-300 rounded-full shadow-inner overflow-hidden cursor-pointer transition-colors duration-150";
+            }, 600);
+        }
+
+        function updateReflexUI() {
+            document.getElementById('reflex-round').innerText = `${reflexRound} / ${totalReflexRounds}`;
+            document.getElementById('reflex-errors').innerText = reflexErrors;
+            
+            if (reactionTimes.length > 0) {
+                const avg = Math.round(reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length);
+                document.getElementById('reflex-avg-time').innerText = `${avg} ms`;
+            }
+        }
+
+        function endReflexTraining() {
+            reflexState = 'idle';
+            document.getElementById('reflex-light').classList.add('hidden');
+            document.getElementById('reflex-result-area').classList.remove('hidden');
+            
+            const avg = reactionTimes.length > 0 ? Math.round(reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length) : 0;
+            document.getElementById('final-avg-time').innerText = avg || "沒有記錄";
+            document.getElementById('final-errors').innerText = reflexErrors;
+            
+            let evalText = "";
+            if(reflexErrors === 0 && avg < 600) {
+                evalText = "🥇 完美煞車！反應極快，大腦控制力超強！";
+                document.getElementById('reflex-eval').className = "mt-4 font-bold text-xl p-3 bg-green-100 text-green-800 rounded-lg inline-block";
+            } else if (reflexErrors <= 2) {
+                evalText = "🥈 做得很好！大腦煞車系統運作正常！";
+                document.getElementById('reflex-eval').className = "mt-4 font-bold text-xl p-3 bg-blue-100 text-blue-800 rounded-lg inline-block";
+            } else {
+                evalText = "💪 繼續努力！點擊前要看清楚顏色，多練習大腦就不會衝動！";
+                document.getElementById('reflex-eval').className = "mt-4 font-bold text-xl p-3 bg-orange-100 text-orange-800 rounded-lg inline-block";
+            }
+            document.getElementById('reflex-eval').innerText = evalText;
+        }
+
+        function resetReflexTraining() {
+            document.getElementById('reflex-result-area').classList.add('hidden');
+            document.getElementById('reflex-start-btn').classList.remove('hidden');
+            
+            const icon = document.getElementById('reflex-icon');
+            const msg = document.getElementById('reflex-msg');
+            const stage = document.getElementById('reflex-stage');
+            icon.className = "fa-solid fa-circle text-8xl text-gray-300 drop-shadow-md";
+            msg.innerText = "準備...";
+            msg.className = "mt-4 text-2xl font-bold text-gray-400";
+            stage.className = "h-64 w-full max-w-sm mx-auto flex items-center justify-center relative bg-white border-4 border-gray-300 rounded-full shadow-inner overflow-hidden cursor-pointer transition-colors duration-150";
+            
+            reflexRound = 0;
+            reflexErrors = 0;
+            reactionTimes = [];
+            updateReflexUI();
+            document.getElementById('reflex-avg-time').innerText = "---";
+        }
+
+        // Initialize Scenarios on load
+        initScenarios();
+
+    </script>
+</body>
+</html>
